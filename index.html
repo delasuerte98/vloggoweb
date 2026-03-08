@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VLOGGO — Not every moment needs an audience</title>
+<meta name="description" content="Some moments are only meant for the people who matter. VLOGGO is coming.">
+<meta property="og:title" content="VLOGGO">
+<meta property="og:description" content="Not every moment needs an audience.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vloggo.app">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@200;300;400&family=Geist+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --blue-primary: #1A8BE4;
+    --blue-accent: #38BDF8;
+    --dark-void: #050508;
+    --dark-surface: #0a0a10;
+    --text-ghost: rgba(255, 255, 255, 0.35);
+    --text-whisper: rgba(255, 255, 255, 0.12);
+    --text-dim: rgba(255, 255, 255, 0.55);
+    --glow-blue: rgba(26, 139, 228, 0.15);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark-void);
+    color: #fff;
+    font-family: 'Geist Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* ── Grain overlay ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 256px 256px;
+  }
+
+  /* ── Ambient background glow ── */
+  .ambient {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .ambient-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(120px);
+    animation: drift 20s ease-in-out infinite;
+  }
+
+  .ambient-orb:nth-child(1) {
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(26, 139, 228, 0.08), transparent 70%);
+    top: -200px; right: -150px;
+    animation-delay: 0s;
+  }
+
+  .ambient-orb:nth-child(2) {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.05), transparent 70%);
+    bottom: -150px; left: -100px;
+    animation-delay: -7s;
+  }
+
+  .ambient-orb:nth-child(3) {
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(26, 139, 228, 0.04), transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation-delay: -13s;
+  }
+
+  @keyframes drift {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    25% { transform: translate(30px, -20px) scale(1.05); }
+    50% { transform: translate(-20px, 30px) scale(0.95); }
+    75% { transform: translate(20px, 20px) scale(1.03); }
+  }
+
+  /* ── Main layout ── */
+  .page {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 40px 24px;
+  }
+
+  /* ── Logo ── */
+  .logo-container {
+    position: relative;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: materialize 2s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+  }
+
+  .logo-glow {
+    position: absolute;
+    inset: -40px;
+    background: radial-gradient(circle, var(--glow-blue), transparent 70%);
+    filter: blur(40px);
+    opacity: 0;
+    animation: pulse-glow 4s ease-in-out 1.5s infinite;
+  }
+
+  .logo {
+    width: 90px;
+    height: auto;
+    position: relative;
+    z-index: 1;
+    filter: drop-shadow(0 0 30px rgba(26, 139, 228, 0.2));
+  }
+
+  @keyframes materialize {
+    0% { opacity: 0; transform: translateY(20px) scale(0.9); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { opacity: 0.3; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.15); }
+  }
+
+  /* ── Typography ── */
+  .headline {
+    font-family: 'Sora', sans-serif;
+    font-size: clamp(24px, 4.5vw, 42px);
+    font-weight: 200;
+    font-style: normal;
+    letter-spacing: -0.03em;
+    line-height: 1.35;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.85);
+    max-width: 520px;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fade-up 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.8s forwards;
+  }
+
+  .subline {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--text-ghost);
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fade-up 1.4s cubic-bezier(0.16, 1, 0.3, 1) 1.2s forwards;
+  }
+
+  @keyframes fade-up {
+    0% { opacity: 0; transform: translateY(16px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Email form ── */
+  .form-wrapper {
+    opacity: 0;
+    animation: fade-up 1.4s cubic-bezier(0.16, 1, 0.3, 1) 1.6s forwards;
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .form-group {
+    position: relative;
+    display: flex;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.02);
+    transition: border-color 0.5s ease, box-shadow 0.5s ease;
+    overflow: hidden;
+  }
+
+  .form-group:focus-within {
+    border-color: rgba(26, 139, 228, 0.3);
+    box-shadow: 0 0 40px rgba(26, 139, 228, 0.06);
+  }
+
+  .form-group input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    padding: 16px 20px;
+    font-family: 'Geist Mono', monospace;
+    font-size: 13px;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.7);
+    letter-spacing: 0.02em;
+  }
+
+  .form-group input::placeholder {
+    color: var(--text-whisper);
+    transition: color 0.3s ease;
+  }
+
+  .form-group input:focus::placeholder {
+    color: rgba(255, 255, 255, 0.2);
+  }
+
+  .form-group button {
+    background: transparent;
+    border: none;
+    border-left: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 16px 22px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s ease;
+  }
+
+  .form-group button:hover {
+    background: rgba(26, 139, 228, 0.08);
+  }
+
+  .form-group button svg {
+    width: 18px;
+    height: 18px;
+    stroke: var(--text-ghost);
+    transition: stroke 0.3s ease;
+  }
+
+  .form-group button:hover svg {
+    stroke: var(--blue-accent);
+  }
+
+  .form-hint {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-whisper);
+    text-align: center;
+    margin-top: 14px;
+  }
+
+  /* ── Success state ── */
+  .form-success {
+    display: none;
+    text-align: center;
+    padding: 16px 20px;
+  }
+
+  .form-success .check-mark {
+    color: var(--blue-accent);
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    font-weight: 300;
+  }
+
+  .form-wrapper.submitted .form-group { display: none; }
+  .form-wrapper.submitted .form-hint { display: none; }
+  .form-wrapper.submitted .form-success { display: block; }
+
+  /* ── Bottom line ── */
+  .bottom-line {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(26, 139, 228, 0.2), transparent);
+    opacity: 0;
+    animation: fade-in 2s ease 2.5s forwards;
+  }
+
+  .bottom-mark {
+    position: fixed;
+    bottom: 24px;
+    font-family: 'Geist Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--text-whisper);
+    width: 100%;
+    text-align: center;
+    opacity: 0;
+    animation: fade-in 1.5s ease 2.8s forwards;
+  }
+
+  @keyframes fade-in {
+    to { opacity: 1; }
+  }
+
+  /* ── Floating particles ── */
+  .particles {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .particle {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: rgba(56, 189, 248, 0.15);
+    border-radius: 50%;
+    animation: float-up linear infinite;
+  }
+
+  @keyframes float-up {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+  }
+
+  /* ── Horizontal separator lines ── */
+  .sep {
+    width: 40px;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.06);
+    margin: 0 auto 40px;
+    opacity: 0;
+    animation: fade-in 1.5s ease 1.4s forwards;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 480px) {
+    .page {
+      justify-content: flex-start;
+      padding: 18vh 20px 60px;
+      min-height: 100vh;
+    }
+    .logo { width: 50px; }
+    .logo-container { margin-bottom: 24px; }
+    .headline { font-size: 22px; margin-bottom: 12px; line-height: 1.35; }
+    .sep { margin-bottom: 14px; }
+    .subline { margin-bottom: 24px; font-size: 9px; }
+    .form-group input { padding: 14px 16px; font-size: 12px; }
+    .form-group button { padding: 14px 16px; }
+    .form-hint { margin-top: 10px; font-size: 9px; }
+    .bottom-mark { font-size: 8px; bottom: 12px; }
+  }
+
+  /* ── Selection ── */
+  ::selection {
+    background: rgba(26, 139, 228, 0.3);
+    color: #fff;
+  }
+</style>
+</head>
+<body>
+
+<div class="ambient">
+  <div class="ambient-orb"></div>
+  <div class="ambient-orb"></div>
+  <div class="ambient-orb"></div>
+</div>
+
+<div class="particles" id="particles"></div>
+
+<main class="page">
+  <div class="logo-container">
+    <div class="logo-glow"></div>
+    <img src="./assets/logo.png" alt="V" class="logo">
+  </div>
+
+  <h1 class="headline">Not every moment needs an audience.</h1>
+
+  <div class="sep"></div>
+
+  <p class="subline">Private by nature</p>
+
+  <div class="form-wrapper" id="formWrapper">
+    <div class="form-group">
+      <input type="email" id="emailInput" placeholder="your@email.com" autocomplete="email" required>
+      <button type="button" id="submitBtn" aria-label="Request access">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+      </button>
+    </div>
+    <p class="form-hint">Request early access</p>
+    <div class="form-success">
+      <p class="check-mark">We'll find you when it's time.</p>
+    </div>
+  </div>
+</main>
+
+<div class="bottom-line"></div>
+<p class="bottom-mark">vloggo.app</p>
+
+<script>
+  // Particles
+  (function() {
+    const container = document.getElementById('particles');
+    const count = window.innerWidth < 600 ? 12 : 24;
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.animationDuration = (12 + Math.random() * 20) + 's';
+      p.style.animationDelay = (Math.random() * 15) + 's';
+      p.style.width = p.style.height = (1 + Math.random() * 2) + 'px';
+      p.style.opacity = (0.05 + Math.random() * 0.15);
+      container.appendChild(p);
+    }
+  })();
+
+  // Form
+  (function() {
+    const wrapper = document.getElementById('formWrapper');
+    const input = document.getElementById('emailInput');
+    const btn = document.getElementById('submitBtn');
+
+    function submit() {
+      const email = input.value.trim();
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        input.style.borderColor = 'rgba(228, 26, 26, 0.3)';
+        setTimeout(() => input.style.borderColor = '', 1500);
+        return;
+      }
+      wrapper.classList.add('submitted');
+      // TODO: send email to your backend
+      // fetch('/api/waitlist', { method: 'POST', body: JSON.stringify({ email }) });
+    }
+
+    btn.addEventListener('click', submit);
+    input.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') submit();
+    });
+  })();
+</script>
+</body>
+</html>
